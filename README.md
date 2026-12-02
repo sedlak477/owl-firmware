@@ -26,7 +26,7 @@ The OWL shows up as a USB serial device (115200 baud). Send one command per line
 | `S` | `OK` / `TOO LOW` | Magnetic sensor field strength. |
 | `L<0\|1>` | 0 / 1 | User LED off/on. |
 | `B<ms>` | ms | Vibrate the motor for the given duration. |
-| `F` | version | Firmware version. |
+| `F` | version | Print firmware version. |
 | `M...` | setting | SimpleFOC [motor commands](https://docs.simplefoc.com/commander_motor), e.g. `MVP0.5`. Settings are lost on restart. |
 
 The speed is limited to 3.14 rad/s (180°/s). Pressing the user button sends the OWL back to 0.
