@@ -36,7 +36,9 @@ jobs:
           pip install platformio
 
       - name: Build Firmware with PlatformIO
-        run: pio run 
+        run: pio run
+        env:
+          FW_VERSION: ${{ github.event.release.tag_name }}
 
       - name: Rename UF2 file
         run: |
