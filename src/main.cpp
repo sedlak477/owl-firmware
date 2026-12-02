@@ -76,6 +76,7 @@ void doBeep(char* cmd) {
   beep_until = millis() + duration;
   Serial.println(duration);
 }
+void printVersion(char* cmd) { Serial.println(FW_VERSION); }
 
 void setup() {
   USB.setProduct("OWL");
@@ -135,6 +136,7 @@ void setup() {
   command.add('S', printStatus, "print sensor status");
   command.add('L', doLED, "user LED");
   command.add('B', doBeep, "buzz the motor");
+  command.add('F', printVersion, "print firmware version");
   
   Serial.println("ready");
 }
