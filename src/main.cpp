@@ -36,7 +36,7 @@
 // Goto: target counts as reached once both limits hold continuously for GOTO_DWELL_MS
 #define GOTO_MAX_ERROR 0.003f    // rad
 #define GOTO_MAX_VELOCITY 0.1f   // rad/s
-#define GOTO_DWELL_MS 200
+#define GOTO_DWELL_MS 100
 
 // ----------------------------------------------------------------------------
 
