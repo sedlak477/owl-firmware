@@ -33,6 +33,11 @@
 #define PIN_USER_BTN 38
 #define PIN_USER_LED 39
 
+// Goto: target counts as reached once both limits hold continuously for GOTO_DWELL_MS
+#define GOTO_MAX_ERROR 0.003f    // rad
+#define GOTO_MAX_VELOCITY 0.1f   // rad/s
+#define GOTO_DWELL_MS 200
+
 // ----------------------------------------------------------------------------
 
 // the sensor class with desired sensor configuration
@@ -45,6 +50,8 @@ BLDCDriver6PWM driver = BLDCDriver6PWM(PIN_A_H, PIN_A_L, PIN_B_H, PIN_B_L, PIN_C
 
 unsigned long beep_until = 0;
 bool goto_active = false;
+bool goto_in_window = false;
+unsigned long goto_in_window_since = 0;
 
 // commander interface
 Commander command = Commander(Serial);
@@ -53,6 +60,7 @@ void doTarget(char* cmd) { command.scalar(&motor.target, cmd); }
 void doGoto(char* cmd) {
   motor.target = atof(cmd);
   goto_active = true;
+  goto_in_window = false;
 }
 void printAbsolute(char* cmd) { Serial.println(sensor.getAngle(), 3); }
 void printRaw(char* cmd) { Serial.println(sensor.getMechanicalAngle(), 3); }
@@ -153,9 +161,18 @@ void loop() {
   }
 
   // Goto logic
-  if (goto_active && abs(motor.shaft_velocity) < 0.1 && abs(motor.target - motor.shaft_angle) < 0.003) {
-    goto_active = false;
-    Serial.println(motor.target, command.decimal_places);
+  if (goto_active) {
+    if (abs(motor.shaft_velocity) < GOTO_MAX_VELOCITY && abs(motor.target - motor.shaft_angle) < GOTO_MAX_ERROR) {
+      if (!goto_in_window) {
+        goto_in_window = true;
+        goto_in_window_since = millis();
+      } else if (millis() - goto_in_window_since >= GOTO_DWELL_MS) {
+        goto_active = false;
+        Serial.println(motor.target, command.decimal_places);
+      }
+    } else {
+      goto_in_window = false;
+    }
   }
 
   motor.loopFOC();
